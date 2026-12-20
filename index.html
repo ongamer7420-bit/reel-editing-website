@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>₹10 Reel Editing Service</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#111827;color:white;padding:25px 18px;text-align:center}header h1{margin:0 0 8px;font-size:27px}header p{margin:0;color:#cbd5e1}
+main{max-width:760px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #0f172a0a}
+h2{font-size:19px;margin:0 0 14px}.step{display:inline-grid;place-items:center;background:#111827;color:white;border-radius:50%;width:28px;height:28px;margin-right:8px;font-size:14px}
+label{display:block;font-weight:700;margin:13px 0 7px}input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}
+input[type=file]{background:#f8fafc}button{border:0;border-radius:10px;background:#16a34a;color:white;padding:14px 18px;font-size:16px;font-weight:700;width:100%;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.qr{display:block;width:min(100%,330px);margin:12px auto;border-radius:10px;background:#111;padding:8px}
+.note{font-size:13px;color:#64748b;line-height:1.5}.price{font-size:30px;font-weight:800;text-align:center;color:#15803d}.status{padding:12px;border-radius:9px;background:#eff6ff;color:#1e40af;margin-top:12px;display:none}
+footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><h1>₹10 Reel Editing Service</h1><p>Apni video bhejein — editing ke liye request submit karein</p></header>
+<main>
+<section class="card"><h2><span class="step">1</span>Apni details bharein</h2>
+<form id="orderForm">
+<label>Aapka naam</label><input name="customerName" required maxlength="80" placeholder="Apna naam">
+<label>WhatsApp number</label><input name="whatsapp" required inputmode="tel" placeholder="91XXXXXXXXXX" pattern="[0-9+() -]{8,20}">
+<label>Video upload karein</label><input name="video" type="file" accept="video/*" required>
+<p class="note">Video ka size aapke hosting/server ki upload limit ke andar hona chahiye.</p>
+<label>Editing instructions (optional)</label><textarea name="instructions" rows="3" maxlength="1000" placeholder="Jaise: captions, music, cuts..."></textarea>
+</section>
+<section class="card"><h2><span class="step">2</span>₹10 payment karein</h2><div class="price">₹10 only</div>
+<p style="text-align:center">Neeche diye gaye QR code ko apne UPI app se scan karein.</p>
+<img class="qr" src="/payment-qr.jpeg" alt="Payment QR code">
+<label>Payment screenshot upload karein</label><input name="paymentScreenshot" type="file" accept="image/*" required>
+<p class="note">Payment manually verify kiya jayega. Sirf screenshot se payment confirm nahi hota.</p>
+</section>
+<section class="card"><h2><span class="step">3</span>Request submit karein</h2>
+<p class="note">Submit karne par aapki video aur payment screenshot website ke server par save honge. Admin dashboard se aap unhe dekh sakte hain.</p>
+<button id="submitBtn" type="submit">Submit Editing Request</button>
+<div id="status" class="status" role="status"></div>
+</form></section>
+</main><footer>Apni personal details sirf trusted website par submit karein.</footer>
+<script>
+const form=document.getElementById('orderForm'), statusBox=document.getElementById('status'), btn=document.getElementById('submitBtn');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); statusBox.style.display='block'; statusBox.textContent='Uploading... Please wait.';btn.disabled=true;
+ try{
+  const response=await fetch('/api/orders',{method:'POST',body:new FormData(form)});
+  const result=await response.json(); if(!response.ok) throw new Error(result.error||'Upload failed');
+  statusBox.textContent='Request submit ho gayi. Aapka Order ID: '+result.orderId+'. Admin payment verify karke aapse contact karega.';
+  form.reset();
+ }catch(err){statusBox.textContent='Error: '+err.message+'. Server chal raha hai aur internet connection check karein.';}
+ finally{btn.disabled=false;}
+});
+</script></body></html>
